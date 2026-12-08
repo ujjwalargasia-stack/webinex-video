@@ -1,0 +1,18 @@
+<!DOCTYPE html><html><head><meta charset=utf-8><title>Reel Scheduler</title>
+<style>body{font-family:sans-serif;margin:20px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px}</style></head><body>
+<h1>Reel Scheduler</h1><div id=stats></div>
+<form id=f><input id=url placeholder="MP4 URL" required><input id=cap placeholder=caption><button>Submit</button></form>
+<button id=r>Refresh</button>
+<table><thead><tr><th>URL</th><th>Caption</th><th>Scheduled</th><th>Status</th><th>Actions</th></tr></thead><tbody id=rows></tbody></table>
+<script>
+async function load(){const r=await fetch('/api/videos');const d=await r.json();const rows=d.videos||[];
+document.getElementById('stats').textContent='Total '+rows.length+' | Pending '+rows.filter(x=>x.status==='pending').length+' | Published '+rows.filter(x=>x.status==='published').length+' | Failed '+rows.filter(x=>x.status==='failed').length;
+document.getElementById('rows').innerHTML=rows.map(v=>'<tr><td>'+v.video_url+'</td><td>'+(v.caption||'')+'</td><td>'+(v.scheduled_at||'')+'</td><td>'+v.status+'</td><td>'+(v.status==='failed'?'<button onclick="retry(\''+v.id+'\')">Retry</button>':'')+(v.status==='pending'?'<button onclick="del(\''+v.id+'\')">Delete</button>':'')+'</td></tr>').join('');}
+async function retry(id){await fetch('/api/videos/'+id+'/retry',{method:'POST'});load();}
+async function del(id){await fetch('/api/videos/'+id,{method:'DELETE'});load();}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json','Authorization':'Bearer '+prompt('Agent secret?')},body:JSON.stringify({video_url:document.getElementById('url').value,caption:document.getElementById('cap').value})});load();}
+document.getElementById('r').onclick=load;load();
+</script></body></html>
+EOF
+cp dashboard/index.html dashboard/index.html 2>/dev/null; mkdir -p public && cp dashboard/index.html public/index.html
+echo done

@@ -1,0 +1,10 @@
+name = "reel-scheduler"
+main = "src/index.js"
+compatibility_date = "2026-12-08"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+TIMEZONE = "Asia/Kolkata"
+DAILY_LIMIT = "15"
